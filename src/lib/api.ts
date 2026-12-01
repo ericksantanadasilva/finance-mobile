@@ -539,6 +539,23 @@ export async function createRecurringRule(input: RecurringRuleInput) {
   return data.rule;
 }
 
+/**
+ * Edição completa (todos os campos, sem `active`): o que já foi lançado fica
+ * como está; o mês atual conta como lançado com os dados antigos, e a edição
+ * vale do próximo mês em diante. Numa regra que já lançou, o início novo
+ * precisa ser depois do último mês lançado (senão 400). 404 se não existir.
+ */
+export async function updateRecurringRule(
+  id: string,
+  input: RecurringRuleInput,
+) {
+  const data = await apiFetch<{ rule: RecurringRule }>(
+    `/api/v1/recurring/${encodeURIComponent(id)}`,
+    { method: 'PATCH', body: input },
+  );
+  return data.rule;
+}
+
 /** Pausa (false) ou retoma (true). Retomar segue do mês atual, sem os meses pausados. */
 export async function setRecurringActive(id: string, active: boolean) {
   const data = await apiFetch<{ rule: RecurringRule }>(
