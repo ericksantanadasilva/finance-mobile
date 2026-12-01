@@ -364,7 +364,7 @@ lançado; 404). Nenhuma dependência nova: só JS, então pode ir por EAS Update
       sem recorrências), transação e recorrência numa arquivada, editar
       recorrência ativa e pausada (valor, dia 25 → 5, adiar o início), excluir
       pela edição, 404 de categoria e de recorrência e o rodapé em 360px
-- [ ] **10j** EAS Update para a produção, depois da 10i (as rotas já estão no
+- [x] **10j** EAS Update para a produção, depois da 10i (as rotas já estão no
       ar)
 
 ## Depois
