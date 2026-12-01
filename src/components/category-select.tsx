@@ -17,6 +17,11 @@ export type CategorySelectProps = {
   invalid?: boolean;
   /** Oferece "sem categoria" (valor ""), para quando ela é opcional. */
   allowNone?: boolean;
+  /**
+   * Categoria arquivada do item editado (fora de `options`): continua
+   * escolhível para ser mantida, como "Nome (arquivada)" (decisão 13).
+   */
+  archived?: string;
 };
 
 /**
@@ -29,19 +34,32 @@ export function CategorySelect({
   onChange,
   invalid = false,
   allowNone = false,
+  archived,
 }: CategorySelectProps) {
-  // Um nome que não está na lista (ex.: edição de categoria apagada) abre como "nova"
+  // Um nome que não está na lista nem é a arquivada abre como "nova"
   const [typing, setTyping] = useState(
-    () => !!value && !options.includes(value),
+    () => !!value && !options.includes(value) && value !== archived,
   );
 
   const chips: ChipOption<string>[] = [
     ...(allowNone ? [{ value: '', label: 'sem categoria' }] : []),
-    ...options.map((name) => ({
-      value: name,
-      label: name,
-      preserveCase: true,
-    })),
+    // Logo no começo: é a atual do item editado
+    ...(archived
+      ? [
+          {
+            value: archived,
+            label: `${archived} (arquivada)`,
+            preserveCase: true,
+          },
+        ]
+      : []),
+    ...options
+      .filter((name) => name !== archived)
+      .map((name) => ({
+        value: name,
+        label: name,
+        preserveCase: true,
+      })),
     { value: NEW_CATEGORY, label: 'nova', icon: Plus },
   ];
 
