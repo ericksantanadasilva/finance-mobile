@@ -19,7 +19,7 @@ import { formatCurrency } from '@/lib/format';
 import { checkMoney, formatMoneyInput, writeErrorMessage } from '@/lib/forms';
 import { invalidateAfterWrite, replaceListItem } from '@/lib/query-client';
 
-export type CategoryBudgetFormProps = {
+export type CategoryEditFormProps = {
   category: CategoryBudget;
   /** Mês que a tela de Categorias mostra ("YYYY-MM"): o do gasto. */
   month: string;
@@ -31,11 +31,11 @@ export type CategoryBudgetFormProps = {
  * Limite mensal de uma categoria: definir/alterar pelo campo; remover é uma
  * ação à parte, com confirmação (campo vazio não remove, como no contrato).
  */
-export function CategoryBudgetForm({
+export function CategoryEditForm({
   category,
   month,
   onSavingChange,
-}: CategoryBudgetFormProps) {
+}: CategoryEditFormProps) {
   const toast = useToast();
   const hasBudget = !!category.budget;
   const [amount, setAmount] = useState(

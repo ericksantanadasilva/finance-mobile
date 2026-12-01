@@ -3,7 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 
 import { Button } from '@/components/button';
-import { CategoryBudgetForm } from '@/components/categories/category-budget-form';
+import { CategoryEditForm } from '@/components/categories/category-edit-form';
 import { ErrorBox } from '@/components/error-box';
 import { FormScreen } from '@/components/form-screen';
 import type { CategoryBudget } from '@/lib/api';
@@ -12,10 +12,10 @@ import { currentMonthISO } from '@/lib/dashboard';
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 
 /**
- * Definir, alterar ou remover o limite (/category-budget?id=...&month=YYYY-MM).
+ * Definir, alterar ou remover o limite (/category?id=...&month=YYYY-MM).
  * Não há GET /categories/:id: a categoria vem da lista do mês já carregada.
  */
-export default function CategoryBudgetScreen() {
+export default function CategoryScreen() {
   const params = useLocalSearchParams<{ id?: string; month?: string }>();
   const queryClient = useQueryClient();
   const [saving, setSaving] = useState(false);
@@ -36,7 +36,7 @@ export default function CategoryBudgetScreen() {
       title={category.budget ? 'Alterar limite' : 'Definir limite'}
       closeDisabled={saving}
     >
-      <CategoryBudgetForm
+      <CategoryEditForm
         category={category}
         month={month}
         onSavingChange={setSaving}

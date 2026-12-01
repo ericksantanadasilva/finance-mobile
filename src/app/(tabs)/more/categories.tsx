@@ -123,7 +123,7 @@ export default function Categories() {
                     ? undefined
                     : () =>
                         router.push({
-                          pathname: '/category-budget',
+                          pathname: '/category',
                           params: { id: category.id, month },
                         })
                 }
