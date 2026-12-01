@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 import { router } from 'expo-router';
-import { Trash2 } from 'lucide-react-native';
+import { Archive, Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
 import { View } from 'react-native';
 
@@ -20,6 +20,7 @@ import { Text } from '@/components/text';
 import { useToast } from '@/components/toast';
 import {
   ApiError,
+  archiveCategory,
   updateCategory,
   type CategoryBudget,
   type CategoryUpdate,
@@ -27,7 +28,11 @@ import {
 import { shortMonthLabel } from '@/lib/dashboard';
 import { formatCurrency } from '@/lib/format';
 import { checkMoney, formatMoneyInput, writeErrorMessage } from '@/lib/forms';
-import { invalidateAfterWrite, replaceListItem } from '@/lib/query-client';
+import {
+  invalidateAfterWrite,
+  queryClient,
+  replaceListItem,
+} from '@/lib/query-client';
 
 export type CategoryEditFormProps = {
   category: CategoryBudget;
@@ -43,6 +48,19 @@ function saveErrorMessage(error: Error) {
     return 'Esta categoria foi arquivada ou não existe mais. Atualize a lista.';
   }
   return writeErrorMessage(error);
+}
+
+/** Texto da confirmação de arquivamento (o do web, com o caminho de volta). */
+function archiveDescription(activeRecurringRules: number) {
+  const base =
+    'Ela sai das listas de escolha. As transações já registradas continuam com ela, e os relatórios não mudam.';
+  const rules =
+    activeRecurringRules === 0
+      ? ''
+      : activeRecurringRules === 1
+        ? ' 1 recorrência ativa usa esta categoria e continua lançando com ela.'
+        : ` ${activeRecurringRules} recorrências ativas usam esta categoria e continuam lançando com ela.`;
+  return `${base}${rules} Para usar de novo, crie uma categoria com o mesmo nome.`;
 }
 
 /**
@@ -64,8 +82,8 @@ function colorOptions(current: string): ChipOption<string>[] {
 
 /**
  * Editar a categoria: limite mensal (definir/alterar pelo campo) e cor. Só o
- * que mudou é enviado. Remover o limite é uma ação à parte, com confirmação
- * (campo vazio não remove, como no contrato).
+ * que mudou é enviado. Remover o limite e arquivar são ações à parte, no fim,
+ * com confirmação (campo vazio não remove o limite, como no contrato).
  */
 export function CategoryEditForm({
   category,
@@ -83,6 +101,7 @@ export function CategoryEditForm({
   );
   const [error, setError] = useState<string>();
   const [confirmingRemove, setConfirmingRemove] = useState(false);
+  const [confirmingArchive, setConfirmingArchive] = useState(false);
 
   const mutation = useMutation({
     mutationFn: (changes: CategoryUpdate) =>
@@ -103,8 +122,32 @@ export function CategoryEditForm({
       }
     },
   });
+
+  const archive = useMutation({
+    mutationFn: () => archiveCategory(category.id),
+    onMutate: () => onSavingChange?.(true),
+    onSettled: () => onSavingChange?.(false),
+    onSuccess: () => {
+      // Sai da lista de todos os meses na hora; a recarga confirma
+      queryClient.setQueriesData<CategoryBudget[]>(
+        { queryKey: ['categories'] },
+        (list) => list?.filter((c) => c.id !== category.id),
+      );
+      void invalidateAfterWrite('category');
+      toast.show('success', `Categoria "${category.name}" arquivada.`);
+    },
+    onError: (error) => {
+      // Já arquivada em outro lugar: a lista recarrega sem ela
+      if (error instanceof ApiError && error.status === 404) {
+        void invalidateAfterWrite('category');
+      }
+    },
+  });
+
   const saving = mutation.isPending;
   const removing = saving && mutation.variables?.budget === null;
+  // Qualquer envio trava o formulário inteiro
+  const busy = saving || archive.isPending;
 
   function successMessage(changes: CategoryUpdate) {
     if (changes.color !== undefined)
@@ -135,6 +178,15 @@ export function CategoryEditForm({
     mutation.mutate(changes, {
       // Aqui, e não no useMutation: não dispara se a tela já fechou
       onSuccess: () => router.back(),
+    });
+  }
+
+  function confirmArchive() {
+    archive.mutate(undefined, {
+      onSuccess: () => {
+        setConfirmingArchive(false);
+        router.back();
+      },
     });
   }
 
@@ -169,7 +221,7 @@ export function CategoryEditForm({
         <MoneyInput
           accessibilityLabel={`limite mensal de ${category.name}, em reais`}
           value={amount}
-          editable={!saving}
+          editable={!busy}
           invalid={!!error}
           onChangeText={(text) => {
             setAmount(text);
@@ -194,7 +246,7 @@ export function CategoryEditForm({
         />
       </FormField>
 
-      {/* O erro da remoção aparece no diálogo */}
+      {/* O erro da remoção aparece no diálogo; o do arquivamento, no dele */}
       {mutation.error && !confirmingRemove && (
         <ErrorBox message={saveErrorMessage(mutation.error)} />
       )}
@@ -204,7 +256,7 @@ export function CategoryEditForm({
           variant='outline'
           size='lg'
           className='flex-1 px-4'
-          disabled={saving}
+          disabled={busy}
           onPress={() => router.back()}
         >
           cancelar
@@ -212,57 +264,90 @@ export function CategoryEditForm({
         <Button
           size='lg'
           className='flex-1 px-4'
-          disabled={saving}
-          accessibilityState={{ disabled: saving, busy: saving && !removing }}
+          disabled={busy}
+          accessibilityState={{ disabled: busy, busy: saving && !removing }}
           onPress={submit}
         >
           {saving && !removing ? 'salvando...' : 'salvar'}
         </Button>
       </View>
 
-      {hasBudget && (
-        <>
-          {/* Separada de cancelar/salvar, para não ser tocada por engano */}
-          <View className='border-t border-border-custom pt-5'>
-            <Button
-              variant='expense'
-              className='self-start px-4'
-              disabled={saving}
-              onPress={() => {
-                mutation.reset();
-                setConfirmingRemove(true);
-              }}
-            >
-              <Icon icon={Trash2} tone='expense' />
-              remover limite
-            </Button>
+      {/* Separadas de cancelar/salvar, para não serem tocadas por engano */}
+      <View className='flex-row flex-wrap gap-3 border-t border-border-custom pb-1 pr-1 pt-5'>
+        {hasBudget && (
+          <Button
+            variant='expense'
+            className='px-4'
+            disabled={busy}
+            onPress={() => {
+              mutation.reset();
+              setConfirmingRemove(true);
+            }}
+          >
+            <Icon icon={Trash2} tone='expense' />
+            remover limite
+          </Button>
+        )}
+        <Button
+          variant='warning'
+          className='px-4'
+          disabled={busy}
+          onPress={() => {
+            archive.reset();
+            setConfirmingArchive(true);
+          }}
+        >
+          <Icon icon={Archive} tone='warning' />
+          arquivar categoria
+        </Button>
+      </View>
+
+      <ConfirmDialog
+        open={confirmingArchive}
+        variant='warning'
+        title={`Arquivar "${category.name}"?`}
+        description={archiveDescription(category.activeRecurringRules)}
+        detail={
+          <View className='flex-row rounded-xl border border-border-custom p-3'>
+            <View className='shrink'>
+              <CategoryBadge name={category.name} color={category.color} />
+            </View>
           </View>
-          <ConfirmDialog
-            open={confirmingRemove}
-            title='Remover limite'
-            description='Os gastos continuam registrados; a categoria só deixa de ter limite e alertas.'
-            detail={
-              <View className='flex-row flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-border-custom p-3'>
-                <View className='shrink'>
-                  <CategoryBadge name={category.name} color={category.color} />
-                </View>
-                <Text variant='value' className='text-sm font-bold'>
-                  limite de {formatCurrency(category.budget ?? 0)}
-                </Text>
+        }
+        confirmLabel='arquivar'
+        confirmingLabel='arquivando...'
+        loading={archive.isPending}
+        error={archive.error ? saveErrorMessage(archive.error) : undefined}
+        onConfirm={confirmArchive}
+        onClose={() => setConfirmingArchive(false)}
+      />
+
+      {hasBudget && (
+        <ConfirmDialog
+          open={confirmingRemove}
+          title='Remover limite'
+          description='Os gastos continuam registrados; a categoria só deixa de ter limite e alertas.'
+          detail={
+            <View className='flex-row flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-border-custom p-3'>
+              <View className='shrink'>
+                <CategoryBadge name={category.name} color={category.color} />
               </View>
-            }
-            confirmLabel='remover'
-            confirmingLabel='removendo...'
-            loading={removing}
-            error={
-              mutation.error && mutation.variables?.budget === null
-                ? saveErrorMessage(mutation.error)
-                : undefined
-            }
-            onConfirm={remove}
-            onClose={() => setConfirmingRemove(false)}
-          />
-        </>
+              <Text variant='value' className='text-sm font-bold'>
+                limite de {formatCurrency(category.budget ?? 0)}
+              </Text>
+            </View>
+          }
+          confirmLabel='remover'
+          confirmingLabel='removendo...'
+          loading={removing}
+          error={
+            mutation.error && mutation.variables?.budget === null
+              ? saveErrorMessage(mutation.error)
+              : undefined
+          }
+          onConfirm={remove}
+          onClose={() => setConfirmingRemove(false)}
+        />
       )}
     </View>
   );

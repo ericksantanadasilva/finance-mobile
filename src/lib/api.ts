@@ -426,6 +426,8 @@ export type CategoryBudget = {
   spent: number;
   /** spent / budget * 100 (pode ter resíduo de ponto flutuante); null sem limite. */
   percent: number | null;
+  /** Recorrências ativas com esta categoria (para o aviso de arquivamento). */
+  activeRecurringRules: number;
 };
 
 /** `month` "YYYY-MM"; sem ele, o servidor usa o mês atual. */
@@ -456,6 +458,16 @@ export function createCategory(input: CategoryInput) {
     '/api/v1/categories',
     { method: 'POST', body: input },
   );
+}
+
+/**
+ * Arquiva a categoria (204): sai das listas de escolha; as transações e as
+ * recorrências continuam com ela. 404 se não existir ou já estiver arquivada.
+ */
+export function archiveCategory(id: string) {
+  return apiFetch<void>(`/api/v1/categories/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+  });
 }
 
 /** Só os campos que mudaram (pelo menos um); ausente fica como está. */
