@@ -437,19 +437,27 @@ export async function getCategories(month?: string) {
   return data.categories;
 }
 
+/** Só os campos que mudaram (pelo menos um); ausente fica como está. */
+export type CategoryUpdate = {
+  /** > 0 define/altera o limite mensal; `null` remove. Vale para todos os meses. */
+  budget?: number | null;
+  /** Hex de 6 dígitos ("#10b981"); vale também para as transações antigas. */
+  color?: string;
+};
+
 /**
- * Define/altera (`budget` > 0) ou remove (`null`) o limite mensal. O limite
- * vale para todos os meses; `month` só escolhe o gasto que volta na resposta.
+ * Altera o limite e/ou a cor. `month` só escolhe o gasto que volta na
+ * resposta. 404 se a categoria não existir ou estiver arquivada.
  */
-export async function setCategoryBudget(
+export async function updateCategory(
   id: string,
-  budget: number | null,
+  changes: CategoryUpdate,
   month?: string,
 ) {
   const query = month ? `?month=${encodeURIComponent(month)}` : '';
   const data = await apiFetch<{ category: CategoryBudget }>(
     `/api/v1/categories/${encodeURIComponent(id)}${query}`,
-    { method: 'PATCH', body: { budget } },
+    { method: 'PATCH', body: changes },
   );
   return data.category;
 }

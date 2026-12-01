@@ -49,7 +49,8 @@ export const queryClient = new QueryClient({
 const AFFECTED = {
   // Totais do mês, gasto das categorias e a própria lista
   transaction: [['transactions'], ['dashboard'], ['categories']],
-  category: [['categories']],
+  // A cor aparece nas transações, na Visão Geral e nas recorrências
+  category: [['categories'], ['transactions'], ['dashboard'], ['recurring']],
   // Criar e retomar geram transações no servidor
   recurring: [['recurring'], ['transactions'], ['dashboard'], ['categories']],
   goal: [['goals']],

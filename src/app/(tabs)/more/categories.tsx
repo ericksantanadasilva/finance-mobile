@@ -118,7 +118,7 @@ export default function Categories() {
                 category={category}
                 // Esmaecido, o card ainda é do mês anterior: o formulário não
                 // acharia a categoria no mês novo
-                onEditBudget={
+                onEdit={
                   dimmed
                     ? undefined
                     : () =>

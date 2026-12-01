@@ -12,7 +12,7 @@ import { currentMonthISO } from '@/lib/dashboard';
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 
 /**
- * Definir, alterar ou remover o limite (/category?id=...&month=YYYY-MM).
+ * Editar a categoria: limite e cor (/category?id=...&month=YYYY-MM).
  * Não há GET /categories/:id: a categoria vem da lista do mês já carregada.
  */
 export default function CategoryScreen() {
@@ -32,10 +32,7 @@ export default function CategoryScreen() {
   if (!category) return <NotFound />;
 
   return (
-    <FormScreen
-      title={category.budget ? 'Alterar limite' : 'Definir limite'}
-      closeDisabled={saving}
-    >
+    <FormScreen title='Editar categoria' closeDisabled={saving}>
       <CategoryEditForm
         category={category}
         month={month}
@@ -48,7 +45,7 @@ export default function CategoryScreen() {
 /** Aberta por um link sem a lista carregada (ex.: o app foi reaberto aqui). */
 function NotFound() {
   return (
-    <FormScreen title='Limite'>
+    <FormScreen title='Editar categoria'>
       <ErrorBox message='Não foi possível abrir esta categoria. Volte para a lista e tente de novo.' />
       <Button
         variant='outline'
