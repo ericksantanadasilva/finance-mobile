@@ -1,7 +1,6 @@
-import { Pencil, Plus, TriangleExclamationPoint } from 'lucide-react-native';
+import { Pencil, TriangleExclamationPoint } from 'lucide-react-native';
 import { Pressable, View } from 'react-native';
 
-import { Button } from '@/components/button';
 import { Card, CardContent, CardHeader } from '@/components/card';
 import { CategoryBadge, categoryColor } from '@/components/category-badge';
 import { Icon } from '@/components/icon';
@@ -35,15 +34,14 @@ const EDIT_HIT_SLOP = { top: 12, bottom: 12, left: 12, right: 12 };
 
 /**
  * Card da categoria: faixa com a cor e o nome; gasto e limite do mês. Com
- * `onEditBudget`, o lápis (com limite) ou "definir limite mensal" (sem) abrem
- * o formulário do limite.
+ * `onEdit`, o lápis abre a edição da categoria (limite e cor).
  */
 export function CategoryBudgetCard({
   category,
-  onEditBudget,
+  onEdit,
 }: {
   category: CategoryBudget;
-  onEditBudget?: () => void;
+  onEdit?: () => void;
 }) {
   const percent = budgetPercent(category);
   const color = categoryColor(category.color);
@@ -66,12 +64,12 @@ export function CategoryBudgetCard({
             {category.name}
           </Text>
         </View>
-        {onEditBudget && !!category.budget && (
+        {onEdit && (
           <Pressable
             accessibilityRole='button'
-            accessibilityLabel={`alterar limite de ${category.name}`}
+            accessibilityLabel={`editar categoria ${category.name}`}
             hitSlop={EDIT_HIT_SLOP}
-            onPress={onEditBudget}
+            onPress={onEdit}
             className='rounded-md p-1 active:opacity-60'
           >
             <Icon icon={Pencil} tone='band-foreground' />
@@ -86,16 +84,6 @@ export function CategoryBudgetCard({
             budget={category.budget}
             percent={percent}
           />
-        ) : onEditBudget ? (
-          <Button
-            variant='outline'
-            size='sm'
-            accessibilityLabel={`definir limite mensal de ${category.name}`}
-            onPress={onEditBudget}
-          >
-            <Icon icon={Plus} tone='muted' />
-            definir limite mensal
-          </Button>
         ) : (
           <Text tone='muted' className='text-xs font-medium'>
             Sem limite mensal

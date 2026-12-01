@@ -426,6 +426,8 @@ export type CategoryBudget = {
   spent: number;
   /** spent / budget * 100 (pode ter resíduo de ponto flutuante); null sem limite. */
   percent: number | null;
+  /** Recorrências ativas com esta categoria (para o aviso de arquivamento). */
+  activeRecurringRules: number;
 };
 
 /** `month` "YYYY-MM"; sem ele, o servidor usa o mês atual. */
@@ -437,19 +439,58 @@ export async function getCategories(month?: string) {
   return data.categories;
 }
 
+export type CategoryInput = {
+  /** 1 a 50 caracteres. Maiúsculas e espaços nas pontas não diferenciam nomes. */
+  name: string;
+  /** Hex de 6 dígitos ("#10b981"). */
+  color: string;
+  /** Limite mensal (> 0) ou null (sem limite). */
+  budget: number | null;
+};
+
 /**
- * Define/altera (`budget` > 0) ou remove (`null`) o limite mensal. O limite
- * vale para todos os meses; `month` só escolhe o gasto que volta na resposta.
+ * Cria a categoria. Com o nome de uma arquivada, reativa a mesma
+ * (`reactivated: true`): a cor nova vale também para as transações antigas, e
+ * o limite é o enviado. 409 se já existe uma ativa com esse nome.
  */
-export async function setCategoryBudget(
+export function createCategory(input: CategoryInput) {
+  return apiFetch<{ category: CategoryBudget; reactivated: boolean }>(
+    '/api/v1/categories',
+    { method: 'POST', body: input },
+  );
+}
+
+/**
+ * Arquiva a categoria (204): sai das listas de escolha; as transações e as
+ * recorrências continuam com ela. 404 se não existir ou já estiver arquivada.
+ */
+export function archiveCategory(id: string) {
+  return apiFetch<void>(`/api/v1/categories/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+  });
+}
+
+/** Só os campos que mudaram (pelo menos um); ausente fica como está. */
+export type CategoryUpdate = {
+  /** > 0 define/altera o limite mensal; `null` remove. Vale para todos os meses. */
+  budget?: number | null;
+  /** Hex de 6 dígitos ("#10b981"); vale também para as transações antigas. */
+  color?: string;
+};
+
+/**
+ * Altera o limite e/ou a cor. `month` só escolhe o gasto que volta na
+ * resposta. 404 se a categoria não existir ou estiver arquivada.
+ */
+export async function updateCategory(
   id: string,
-  budget: number | null,
+  changes: CategoryUpdate,
   month?: string,
 ) {
   const query = month ? `?month=${encodeURIComponent(month)}` : '';
   const data = await apiFetch<{ category: CategoryBudget }>(
     `/api/v1/categories/${encodeURIComponent(id)}${query}`,
-    { method: 'PATCH', body: { budget } },
+    { method: 'PATCH', body: changes },
   );
   return data.category;
 }
@@ -495,6 +536,23 @@ export async function createRecurringRule(input: RecurringRuleInput) {
     method: 'POST',
     body: input,
   });
+  return data.rule;
+}
+
+/**
+ * Edição completa (todos os campos, sem `active`): o que já foi lançado fica
+ * como está; o mês atual conta como lançado com os dados antigos, e a edição
+ * vale do próximo mês em diante. Numa regra que já lançou, o início novo
+ * precisa ser depois do último mês lançado (senão 400). 404 se não existir.
+ */
+export async function updateRecurringRule(
+  id: string,
+  input: RecurringRuleInput,
+) {
+  const data = await apiFetch<{ rule: RecurringRule }>(
+    `/api/v1/recurring/${encodeURIComponent(id)}`,
+    { method: 'PATCH', body: input },
+  );
   return data.rule;
 }
 

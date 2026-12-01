@@ -22,13 +22,19 @@ export type ConfirmDialogProps = {
   loading?: boolean;
   /** Erro do envio; o diálogo fica aberto para tentar de novo. */
   error?: string;
+  /**
+   * danger (padrão): ação destrutiva. warning: ação que dá para desfazer de
+   * outro jeito (ex.: arquivar), com ícone de aviso e confirmar no padrão.
+   */
+  variant?: 'danger' | 'warning';
   onConfirm: () => void;
   onClose: () => void;
 };
 
 /**
  * Confirmação de ação destrutiva (ConfirmDialog do web): fundo escurecido,
- * card adesivo com ícone de alerta, "cancelar" plano e confirmar em danger.
+ * card adesivo com ícone de alerta, "cancelar" plano e confirmar em danger
+ * (ou no padrão, com `variant='warning'`).
  */
 export function ConfirmDialog({
   open,
@@ -39,9 +45,12 @@ export function ConfirmDialog({
   confirmingLabel = 'excluindo...',
   loading = false,
   error,
+  variant = 'danger',
   onConfirm,
   onClose,
 }: ConfirmDialogProps) {
+  const isDanger = variant === 'danger';
+
   function close() {
     if (!loading) onClose();
   }
@@ -80,7 +89,11 @@ export function ConfirmDialog({
           </Button>
 
           <View className='size-12 items-center justify-center self-center rounded-full border-2 border-ink bg-surface-muted'>
-            <Icon icon={TriangleExclamationPoint} tone='expense' size={24} />
+            <Icon
+              icon={TriangleExclamationPoint}
+              tone={isDanger ? 'expense' : 'warning'}
+              size={24}
+            />
           </View>
 
           <View className='gap-2'>
@@ -112,7 +125,7 @@ export function ConfirmDialog({
               cancelar
             </Button>
             <Button
-              variant='danger'
+              variant={isDanger ? 'danger' : 'default'}
               className='flex-1 px-4'
               disabled={loading}
               accessibilityState={{ disabled: loading, busy: loading }}

@@ -319,6 +319,54 @@ senha errada ou conta só com Google) e 429 `Too many attempts` com
       existe em produção (404) e o login por senha mostraria "Erro no
       servidor"
 
+### Etapa 10: categorias e edição de recorrência
+
+Backend: etapas 9d a 9g do `PLANO_API_MOBILE.md` (decisões 6 a 18), no ar
+desde 27/11/2026: `POST /categories { name, color, budget? }` (201 com
+`reactivated`; 409 se já existe uma ativa com o nome), `PATCH /categories/:id
+{ budget?, color? }`, `DELETE /categories/:id` (arquiva; 204 ou 404),
+`activeRecurringRules` no `GET /categories` e a edição completa no
+`PATCH /recurring/:id` (sem `active`; 400 com início até o último mês
+lançado; 404). Nenhuma dependência nova: só JS, então pode ir por EAS Update.
+
+- [x] **10a** `/category-budget` vira `/category` e `CategoryBudgetForm` vira
+      `CategoryEditForm` (só mudança de lugar)
+- [x] **10b** `swatch` no `ChipSelect` (bolinha da cor, com o nome da cor no
+      rótulo), `variant: 'danger' | 'warning'` no `ConfirmDialog` (como o web)
+      e a paleta `CATEGORY_COLORS`: as 6 cores padrão do backend (vermelho,
+      amarelo, verde, azul, roxo, cinza). Escolha da cor sem dependência nova
+- [x] **10c** Cor na edição da categoria, junto do limite. Só o que mudou é
+      enviado; uma cor fora da paleta (o web aceita qualquer uma) aparece
+      como "cor atual". O lápis do card é a única entrada da edição ("editar
+      categoria {nome}"); sem limite, o card mostra "Sem limite mensal".
+      Gravar categoria recarrega também transações, Visão Geral e recorrentes
+- [x] **10d** Criar categoria ("nova" no topo de Categorias, `/category`):
+      nome, cor (verde `#10b981` por padrão, como o web) e limite opcional.
+      409 fica no campo do nome; reativada avisa que a cor nova vale também
+      para as transações antigas
+- [x] **10e** Arquivar no fim da edição da categoria, com `ConfirmDialog` em
+      `warning`: diz que as transações e os relatórios não mudam, quantas
+      recorrências ativas usam a categoria e que criar com o mesmo nome traz
+      de volta. Sai da lista de todos os meses na hora
+- [x] **10f** `archived` no `CategorySelect`: a categoria arquivada do item
+      editado aparece como "Nome (arquivada)" e pode ser mantida (decisão 13).
+      `archivedCategory` (`forms.ts`) compara com a lista do `GET /categories`
+      (só as ativas), não com os chips
+- [x] **10g** Edição de transação com a categoria arquivada (usa a 10f)
+- [x] **10h** Editar recorrência (`/recurring-rule?id=`), no padrão de Metas:
+      rodapé do card com "editar" e "pausar"; "excluir" no fim da edição.
+      Aviso "A mudança vale a partir de <mês>" (pausada: "a partir do mês em
+      que você retomar"), início só no atual ou depois do último mês lançado
+      (decisão 18), categoria arquivada pela 10f, 404 com a lista recarregando
+      e nada mudou = só fecha
+- [ ] **10i** Teste no aparelho contra o backend de dev: cor (dentro e fora
+      da paleta), criar (com e sem limite, 409, reativar), arquivar (com e
+      sem recorrências), transação e recorrência numa arquivada, editar
+      recorrência ativa e pausada (valor, dia 25 → 5, adiar o início), excluir
+      pela edição, 404 de categoria e de recorrência e o rodapé em 360px
+- [ ] **10j** EAS Update para a produção, depois da 10i (as rotas já estão no
+      ar)
+
 ## Depois
 
 - [ ] Conferir a tela de login com a fonte do sistema em 200% (o rótulo do
@@ -330,6 +378,13 @@ senha errada ou conta só com Google) e 429 `Too many attempts` com
       (HyperOS) e no Motorola
 - [ ] Novo dev client quando for preciso testar algo nativo: o instalado no
       Motorola é anterior ao `expo-updates` e aos ícones novos
+- [ ] Categorias padrão arquivadas nas listas de escolha: o app junta as
+      padrão (`DEFAULT_CATEGORIES` em `forms.ts`) às ativas, então oferece
+      uma padrão que a pessoa arquivou, e escolhê-la a reativa com a cor
+      antiga (decisão 11). O web não oferece, porque o `getCategoryOptions`
+      do servidor sabe quais estão arquivadas. **Depende do backend**: a API
+      precisa devolver as opções de escolha (ou as padrão que faltam), para o
+      app deixar de ter a lista fixa
 
 ## Riscos e cuidados
 

@@ -95,6 +95,20 @@ export function categoryOptions(names: string[], include?: string) {
   ).sort((a, b) => a.localeCompare(b, 'pt-BR'));
 }
 
+/**
+ * A categoria do item editado, se estiver arquivada: o GET /categories só traz
+ * as ativas, então é a que não está nele. Compara com a lista do servidor, não
+ * com a dos chips (que tem as padrão). Sem a lista (carregando ou com erro),
+ * não dá para saber: undefined.
+ */
+export function archivedCategory(
+  current: string | undefined,
+  activeNames: string[] | undefined,
+) {
+  if (!current || !activeNames) return undefined;
+  return activeNames.includes(current) ? undefined : current;
+}
+
 /** Meses de início de uma recorrência: 12 atrás até 6 à frente, como no web. */
 export function startMonthOptions() {
   const current = currentMonthISO();

@@ -1,9 +1,10 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
-import { Tags } from 'lucide-react-native';
+import { Plus, Tags } from 'lucide-react-native';
 import { useState } from 'react';
 import { View } from 'react-native';
 
+import { Button } from '@/components/button';
 import {
   BudgetAlert,
   budgetPercent,
@@ -66,6 +67,16 @@ export default function Categories() {
       subtitle='Quanto já foi gasto de cada limite no mês.'
       back
       onRefresh={() => Promise.all([query.refetch(), dashboard.refetch()])}
+      action={
+        <Button
+          size='sm'
+          accessibilityLabel='nova categoria'
+          onPress={() => router.push('/category')}
+        >
+          <Icon icon={Plus} />
+          nova
+        </Button>
+      }
     >
       <ChipSelect
         options={months.map((m) => ({ value: m, label: shortMonthLabel(m) }))}
@@ -86,7 +97,7 @@ export default function Categories() {
       ) : categories.length === 0 ? (
         <EmptyState
           icon={<Icon icon={Tags} tone='muted' size={32} />}
-          message='Nenhuma categoria ainda. Elas aparecem aqui assim que forem criadas.'
+          message='Nenhuma categoria ainda. Toque em "nova" para criar a primeira.'
         />
       ) : (
         <>
@@ -118,12 +129,12 @@ export default function Categories() {
                 category={category}
                 // Esmaecido, o card ainda é do mês anterior: o formulário não
                 // acharia a categoria no mês novo
-                onEditBudget={
+                onEdit={
                   dimmed
                     ? undefined
                     : () =>
                         router.push({
-                          pathname: '/category-budget',
+                          pathname: '/category',
                           params: { id: category.id, month },
                         })
                 }

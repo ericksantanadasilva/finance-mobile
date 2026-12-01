@@ -32,6 +32,7 @@ import { currentMonthISO, shortMonthLabel } from '@/lib/dashboard';
 import { todayISO } from '@/lib/dates';
 import { formatCurrency } from '@/lib/format';
 import {
+  archivedCategory,
   categoryOptions,
   checkMoney,
   checkText,
@@ -101,11 +102,14 @@ export function TransactionForm({
     queryKey: ['categories', categoriesMonth],
     queryFn: () => getCategories(categoriesMonth),
   });
+  const activeNames = categories.data?.map((c) => c.name);
   const categoryNames = categoryOptions(
-    categories.data?.map((c) => c.name) ?? [],
+    activeNames ?? [],
     // A da transação editada aparece como chip mesmo antes da lista chegar
     transaction?.category?.name,
   );
+  // Pode ser mantida, mas não escolhida para outra transação (decisão 13)
+  const archived = archivedCategory(transaction?.category?.name, activeNames);
 
   const mutation = useMutation({
     mutationFn: async (input: TransactionInput) => {
@@ -248,6 +252,7 @@ export function TransactionForm({
           )}
           <CategorySelect
             options={categoryNames}
+            archived={archived}
             value={category}
             invalid={!!errors.category}
             onChange={(name) => {
