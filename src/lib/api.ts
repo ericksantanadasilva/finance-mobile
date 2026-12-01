@@ -437,6 +437,27 @@ export async function getCategories(month?: string) {
   return data.categories;
 }
 
+export type CategoryInput = {
+  /** 1 a 50 caracteres. Maiúsculas e espaços nas pontas não diferenciam nomes. */
+  name: string;
+  /** Hex de 6 dígitos ("#10b981"). */
+  color: string;
+  /** Limite mensal (> 0) ou null (sem limite). */
+  budget: number | null;
+};
+
+/**
+ * Cria a categoria. Com o nome de uma arquivada, reativa a mesma
+ * (`reactivated: true`): a cor nova vale também para as transações antigas, e
+ * o limite é o enviado. 409 se já existe uma ativa com esse nome.
+ */
+export function createCategory(input: CategoryInput) {
+  return apiFetch<{ category: CategoryBudget; reactivated: boolean }>(
+    '/api/v1/categories',
+    { method: 'POST', body: input },
+  );
+}
+
 /** Só os campos que mudaram (pelo menos um); ausente fica como está. */
 export type CategoryUpdate = {
   /** > 0 define/altera o limite mensal; `null` remove. Vale para todos os meses. */
