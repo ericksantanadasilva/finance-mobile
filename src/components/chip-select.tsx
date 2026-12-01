@@ -1,6 +1,6 @@
 import type { LucideIcon } from 'lucide-react-native';
 import { useRef, type ComponentRef } from 'react';
-import { ScrollView } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { Icon } from '@/components/icon';
@@ -22,6 +22,11 @@ export type ChipOption<T extends string> = {
   activeVariant?: ActiveVariant;
   /** Dado do usuário (ex.: nome de categoria): mostra como foi cadastrado. */
   preserveCase?: boolean;
+  /**
+   * Amostra de cor antes do rótulo (hex válido, ex.: escolha da cor da
+   * categoria). O rótulo continua dizendo o nome da cor: a cor não é a única pista.
+   */
+  swatch?: string;
 };
 
 export type ChipSelectProps<T extends string> = {
@@ -85,6 +90,14 @@ export function ChipSelect<T extends string>({
             }
           >
             {option.icon && <Icon icon={option.icon} tone={tone} size={14} />}
+            {option.swatch && (
+              <View
+                accessibilityElementsHidden
+                importantForAccessibility='no-hide-descendants'
+                className='size-3.5 rounded-full border-2 border-ink'
+                style={{ backgroundColor: option.swatch }}
+              />
+            )}
             {option.preserveCase ? (
               // Texto próprio: o do Button aplica lowercase
               <Text tone={tone} numberOfLines={1} className='text-xs font-bold'>

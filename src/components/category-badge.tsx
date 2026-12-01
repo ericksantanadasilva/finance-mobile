@@ -11,6 +11,23 @@ export function categoryColor(color?: string | null) {
   return color && HEX_COLOR.test(color) ? color : undefined;
 }
 
+/**
+ * Cores oferecidas ao criar ou editar uma categoria: as padrão do backend
+ * (DEFAULT_CATEGORY_COLORS), em hex minúsculo como o servidor grava. O web
+ * aceita qualquer cor, então uma categoria pode ter uma fora da lista.
+ */
+export const CATEGORY_COLORS = [
+  { value: '#ef4444', label: 'vermelho' },
+  { value: '#f59e0b', label: 'amarelo' },
+  { value: '#10b981', label: 'verde' },
+  { value: '#3b82f6', label: 'azul' },
+  { value: '#8b5cf6', label: 'roxo' },
+  { value: '#71717a', label: 'cinza' },
+] as const;
+
+/** Cor inicial de uma categoria nova (a do CategoryDialog do web). */
+export const DEFAULT_CATEGORY_COLOR = '#10b981';
+
 // sm: linhas compactas (contorno de 1px, menos respiro); a cor continua no
 // contorno e na bolinha
 const SIZES = {
