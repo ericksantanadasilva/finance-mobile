@@ -27,7 +27,7 @@ import {
   type RecurringRuleInput,
 } from '@/lib/api';
 import { currentMonthISO, shortMonthLabel } from '@/lib/dashboard';
-import { addMonths } from '@/lib/dates';
+import { addMonths, formatMonthYear } from '@/lib/dates';
 import {
   archivedCategory,
   categoryOptions,
@@ -50,15 +50,6 @@ function checkDay(text: string) {
     return { ok: false, error: 'Use um dia de 1 a 31.' } as const;
   }
   return { ok: true, value } as const;
-}
-
-/** "2026-12" → "dezembro de 2026" (o aviso da edição). */
-function longMonthLabel(month: string) {
-  // Dia 2, como o shortMonthLabel: evita cair no mês anterior em fusos negativos
-  return new Date(`${month}-02T12:00:00`).toLocaleDateString('pt-BR', {
-    month: 'long',
-    year: 'numeric',
-  });
 }
 
 /**
@@ -465,7 +456,7 @@ function EffectiveNotice({ month }: { month: string | null }) {
         {month ? (
           <>
             A mudança vale a partir de{' '}
-            <Text className='text-xs font-bold'>{longMonthLabel(month)}</Text>.
+            <Text className='text-xs font-bold'>{formatMonthYear(month)}</Text>.
             O que já foi lançado fica como está.
           </>
         ) : (
