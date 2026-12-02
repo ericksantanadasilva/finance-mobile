@@ -285,12 +285,28 @@ npx eas-cli update --channel production --environment production --platform andr
 - [x] **8c** Formas decorativas no login (magenta e roxo, como no web).
       Testado no build de produção de 25/11/2026
 - [ ] **8d** README com prints das telas nos dois modos
-- [ ] **8e** Calendário próprio em JS no lugar do `DatePickerDialog` nativo:
-      cabeçalho com a data num formato que caiba (ex.: "dom., 22 de nov."),
-      fonte Space Grotesk, dia escolhido adesivo, setas de mês, seletor de ano
-      (para prazos de meta) e rótulos para leitor de tela em cada dia e seta.
-      O nativo não resolve: o `@expo/ui` não expõe o `dateFormatter` do
-      Material 3, e a data por extenso em `headlineLarge` sai cortada
+- [x] **8e** Calendário próprio em JS no lugar do `DatePickerDialog` nativo
+      (o `@expo/ui` não expõe o `dateFormatter` do Material 3, e a data por
+      extenso em `headlineLarge` saía cortada). `Calendar`
+      (`components/calendar.tsx`) e o diálogo do `DateField`
+      (`date-picker-dialog.tsx`, agora o mesmo no Android e no iOS).
+      Cabeçalho "dom., 22 de nov. de 2026", que quebra linha com a fonte
+      grande, e "hoje" discreto ao lado (área de toque de 44dp por
+      `hitSlop`). Space Grotesk, semana começando no domingo e dias de outros
+      meses em branco. Dia escolhido no estilo do chip ativo do `ChipSelect`
+      (adesivo, não o magenta do web) e hoje com contorno `ink`. Cada dia
+      ocupa a coluna inteira: 44dp em 360dp (`px-2` no card de 328px). Setas
+      de mês e o título abre a lista de anos (atual − 20 a + 30). O campo só
+      muda no "ok"; "sem prazo" só nos campos opcionais com valor. Sem mínimo
+      nem máximo (nem a API nem o web limitam). Leitor de tela: cada dia por
+      extenso ("domingo, 22 de novembro de 2026, hoje"), setas com o mês de
+      destino e anos como `radio`. Datas só como `"YYYY-MM-DD"` e contas com
+      `Date.UTC` (funções em `lib/dates.ts`), conferidas em São Paulo, UTC,
+      UTC+14 e UTC−11 com um script fora do repositório. Sem dependência
+      nova; o `@expo/ui` continua instalado, sem uso (ver "Depois").
+      Fingerprint igual antes e depois (Android e iOS): vai por EAS Update
+- [ ] **8f** Teste do calendário no aparelho (transação e meta, claro e
+      escuro, TalkBack, fonte grande em 360dp) e EAS Update para a produção
 
 ### Etapa 9: login por e-mail e senha
 
@@ -385,6 +401,14 @@ lançado; 404). Nenhuma dependência nova: só JS, então pode ir por EAS Update
       do servidor sabe quais estão arquivadas. **Depende do backend**: a API
       precisa devolver as opções de escolha (ou as padrão que faltam), para o
       app deixar de ter a lista fixa
+- [ ] Remover o `@expo/ui` no próximo build: sem uso desde a 8e. Remover uma
+      dependência nativa muda o fingerprint, então não pode ir por EAS Update
+      (o update não chegaria ao APK atual)
+- [ ] O calendário do web usa magenta no dia escolhido; o app usa o estilo dos
+      chips. Opcional: igualar o web
+- [ ] O `shortMonthLabel` de `@/lib/dashboard` usa `toLocaleDateString` com o
+      truque do dia 2; trocar por uma função com nomes fixos em `dates.ts`,
+      como a `formatMonthYear`
 
 ## Riscos e cuidados
 
