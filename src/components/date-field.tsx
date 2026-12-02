@@ -5,7 +5,6 @@ import { Pressable, View } from 'react-native';
 import { DatePickerDialogView } from '@/components/date-picker-dialog';
 import { Icon } from '@/components/icon';
 import { Text } from '@/components/text';
-import { todayISO } from '@/lib/dates';
 import { formatDateOnly } from '@/lib/format';
 
 export type DateFieldProps = {
@@ -24,7 +23,7 @@ export type DateFieldProps = {
 
 /**
  * Data sem horário (DatePicker do web): mostra "dd/mm/aaaa" num campo com o
- * contorno do Input e abre o calendário nativo (ver DatePickerDialogView).
+ * contorno do Input e abre o calendário próprio (ver DatePickerDialogView).
  */
 export function DateField({
   value,
@@ -70,14 +69,21 @@ export function DateField({
         </Pressable>
       )}
       {open && (
-        // O diálogo abre ao montar; escolher ou cancelar desmonta
+        // O diálogo abre ao montar; escolher, limpar ou cancelar desmonta
         <DatePickerDialogView
-          value={value ?? todayISO()}
+          label={accessibilityLabel}
+          value={value}
           onSelect={(selected) => {
             setOpen(false);
             onChange(selected);
           }}
           onDismiss={() => setOpen(false)}
+          // O texto do campo vazio (ex.: "Sem prazo") é o rótulo de limpar
+          clearLabel={clearable ? placeholder : undefined}
+          onClear={() => {
+            setOpen(false);
+            onChange(null);
+          }}
         />
       )}
     </View>

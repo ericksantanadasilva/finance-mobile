@@ -16,22 +16,6 @@ export function todayISO(now = new Date()) {
   return `${part('year')}-${part('month')}-${part('day')}`;
 }
 
-/**
- * "YYYY-MM-DD" → Date local ao meio-dia, para o seletor nativo (que trabalha
- * no dia do calendário local). Meio-dia: nenhuma mudança de fuso troca o dia.
- */
-export function dateOnlyToLocal(value: string) {
-  const [year, month, day] = value.split('-').map(Number);
-  return new Date(year, month - 1, day, 12);
-}
-
-/** Date do seletor nativo → "YYYY-MM-DD" do dia local escolhido. */
-export function localToDateOnly(date: Date) {
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${date.getFullYear()}-${month}-${day}`;
-}
-
 /** "YYYY-MM" somado de `offset` meses (negativo = antes). */
 export function addMonths(month: string, offset: number) {
   const [year, m] = month.split('-').map(Number);
