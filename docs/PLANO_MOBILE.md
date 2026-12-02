@@ -305,8 +305,9 @@ npx eas-cli update --channel production --environment production --platform andr
       UTC+14 e UTC−11 com um script fora do repositório. Sem dependência
       nova; o `@expo/ui` continua instalado, sem uso (ver "Depois").
       Fingerprint igual antes e depois (Android e iOS): vai por EAS Update
-- [ ] **8f** Teste do calendário no aparelho (transação e meta, claro e
-      escuro, TalkBack, fonte grande em 360dp) e EAS Update para a produção
+- [x] **8f** Teste do calendário no aparelho (transação e meta, claro e
+      escuro, TalkBack, fonte grande em 360dp). Testado em 01/12/2026
+- [ ] **8g** EAS Update do calendário para a produção
 
 ### Etapa 9: login por e-mail e senha
 
