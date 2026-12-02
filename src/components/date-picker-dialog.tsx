@@ -7,7 +7,7 @@ import { Calendar } from '@/components/calendar';
 import { Card, CardHeader } from '@/components/card';
 import { Icon } from '@/components/icon';
 import { Text } from '@/components/text';
-import { formatCalendarHeader } from '@/lib/dates';
+import { formatCalendarHeader, formatSpokenDate, todayISO } from '@/lib/dates';
 
 export type DatePickerDialogProps = {
   /** Nome do campo (ex.: "prazo final"): título da faixa. */
@@ -42,6 +42,10 @@ export function DatePickerDialogView({
 }: DatePickerDialogProps) {
   // Rascunho: o campo só muda no "ok"
   const [draft, setDraft] = useState(value);
+  // Trocar a key remonta o calendário, que abre no mês do rascunho: é assim
+  // que o "hoje" volta ao mês atual (o mês à mostra é estado do Calendar)
+  const [calendarKey, setCalendarKey] = useState(0);
+  const today = todayISO();
 
   return (
     <Modal
@@ -91,15 +95,34 @@ export function DatePickerDialogView({
             // px-2: o calendário com 44dp por dia em 360dp e folga para a sombra
             contentContainerClassName='gap-3 px-2 pt-3 pb-1'
           >
-            <Text
-              // Anuncia a data a cada dia tocado
-              accessibilityLiveRegion='polite'
-              tone={draft ? 'default' : 'muted'}
-              className='px-2 text-lg font-bold'
-            >
-              {draft ? formatCalendarHeader(draft) : 'escolha um dia'}
-            </Text>
-            <Calendar value={draft} onChange={setDraft} />
+            {/* min-h-11: o hitSlop do "hoje" só vale dentro da linha (Android) */}
+            <View className='min-h-11 flex-row items-center gap-3 px-2'>
+              <Text
+                // Anuncia a data a cada dia tocado
+                accessibilityLiveRegion='polite'
+                tone={draft ? 'default' : 'muted'}
+                // Quebra linha com a fonte grande, sem cortar
+                className='flex-1 text-lg font-bold'
+              >
+                {draft ? formatCalendarHeader(draft) : 'escolha um dia'}
+              </Text>
+              <Pressable
+                accessibilityRole='button'
+                accessibilityLabel={`hoje, ${formatSpokenDate(today)}`}
+                // Texto de ~20dp de altura: 12 acima e abaixo dão 44dp de toque
+                hitSlop={{ top: 12, bottom: 12, left: 8, right: 8 }}
+                onPress={() => {
+                  setDraft(today);
+                  setCalendarKey((key) => key + 1);
+                }}
+                className='rounded-md active:opacity-60'
+              >
+                <Text tone='muted' className='text-sm font-medium'>
+                  hoje
+                </Text>
+              </Pressable>
+            </View>
+            <Calendar key={calendarKey} value={draft} onChange={setDraft} />
           </ScrollView>
 
           <View className='gap-3 p-4 pt-3'>
