@@ -12,6 +12,7 @@ import { useState } from 'react';
 import { ScrollView, Text, useColorScheme, View } from 'react-native';
 
 import { Button } from '@/components/button';
+import { Calendar } from '@/components/calendar';
 import { Card, CardContent, CardHeader } from '@/components/card';
 import { CategoryBadge } from '@/components/category-badge';
 import { CategorySelect } from '@/components/category-select';
@@ -33,7 +34,7 @@ import { TypeSelect, type TransactionType } from '@/components/type-select';
 import { useHardShadow } from '@/lib/hard-shadow';
 import { ApiError, getCategories, type Goal } from '@/lib/api';
 import { currentMonthISO, shortMonthLabel } from '@/lib/dashboard';
-import { todayISO } from '@/lib/dates';
+import { formatCalendarHeader, todayISO } from '@/lib/dates';
 import { formatCurrency } from '@/lib/format';
 import {
   checkMoney,
@@ -498,6 +499,11 @@ export default function ThemeTest() {
       </AppText>
       <PasswordDemo />
 
+      <AppText variant='title' className='text-lg lowercase'>
+        11. calendário (8e)
+      </AppText>
+      <CalendarDemo />
+
       <Link href='/' className='py-2 text-base text-foreground underline'>
         voltar
       </Link>
@@ -530,6 +536,22 @@ function PasswordDemo() {
           />
         </FormField>
       </CardContent>
+    </Card>
+  );
+}
+
+/** Calendário solto (antes de entrar no DateField), com o dia escolhido abaixo. */
+function CalendarDemo() {
+  const [day, setDay] = useState<string | null>(null);
+
+  return (
+    // Mesma largura do diálogo da parte 4 (a página tem p-6, o diálogo p-4,
+    // daí o -mx-2): 328px em 360dp, e com px-2 cada dia fica com 44dp
+    <Card className='-mx-2 gap-3 px-2 py-3'>
+      <Calendar value={day} onChange={setDay} />
+      <AppText tone='muted' className='text-sm'>
+        {day ? formatCalendarHeader(day) : 'nenhum dia escolhido'}
+      </AppText>
     </Card>
   );
 }
